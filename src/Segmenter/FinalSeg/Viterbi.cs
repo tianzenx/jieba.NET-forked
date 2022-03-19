@@ -36,20 +36,25 @@ namespace JiebaNet.Segmenter.FinalSeg
 
         public IEnumerable<string> Cut(string sentence)
         {
+            //var tokens = new List<string>();
             var tokens = new List<string>();
             foreach (var blk in RegexChinese.Split(sentence))
             {
                 if (RegexChinese.IsMatch(blk))
                 {
-                    tokens.AddRange(ViterbiCut(blk));
+                    // tokens.AddRange(ViterbiCut(blk));
+                    foreach (var item in ViterbiCut(blk))
+                        yield return item;
                 }
                 else
                 {
                     var segments = RegexSkip.Split(blk).Where(seg => !string.IsNullOrEmpty(seg));
-                    tokens.AddRange(segments);
+                    // tokens.AddRange(segments);
+                    foreach (var item in segments)
+                        yield return item;
                 }
             }
-            return tokens;
+            // return tokens;
         }
 
         #region Private Helpers
@@ -158,7 +163,7 @@ namespace JiebaNet.Segmenter.FinalSeg
             }
             if (next < sentence.Length)
             {
-                tokens.Add(sentence.Substring(next));
+                tokens.Add(sentence.AsSpanSubstring(next));
             }
 
             return tokens;

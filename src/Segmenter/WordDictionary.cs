@@ -13,7 +13,11 @@ namespace JiebaNet.Segmenter
         private static readonly Lazy<WordDictionary> lazy = new Lazy<WordDictionary>(() => new WordDictionary());
         private static readonly string MainDict = ConfigManager.MainDictFile;
 
-        internal IDictionary<string, int> Trie = new Dictionary<string, int>();
+        /// <summary>
+        /// strong type to improve .NET JIT performance
+        /// </summary>
+        internal Dictionary<string, int> Trie = new Dictionary<string, int>();
+        // internal IDictionary<string, int> Trie = new Dictionary<string, int>();
 
         /// <summary>
         /// total occurrence of all words.
@@ -84,29 +88,38 @@ namespace JiebaNet.Segmenter
 
         public bool ContainsWord(string word)
         {
-            return Trie.ContainsKey(word) && Trie[word] > 0;
+            //return Trie.ContainsKey(word) && Trie[word] > 0;
+            return Trie.TryGetValue(word,out var freq) && freq > 0;
+        }
+        
+        public bool ContainsWord(string word,out int freq)
+        {
+            return Trie.TryGetValue(word,out  freq) && freq > 0;
         }
 
         public int GetFreqOrDefault(string key)
         {
-            if (ContainsWord(key))
-                return Trie[key];
+            //if (ContainsWord(key))
+            // return Trie[key];
+            if (ContainsWord(key, out var freq))
+                return freq;
             else
                 return 1;
         }
 
         public void AddWord(string word, int freq, string tag = null)
         {
-            if (ContainsWord(word))
+            if (ContainsWord(word,out var val))
             {
-                Total -= Trie[word];
+                //Total -= Trie[word];
+                Total -= val;
             }
 
             Trie[word] = freq;
             Total += freq;
             for (var i = 0; i < word.Length; i++)
             {
-                var wfrag = word.Substring(0, i + 1);
+                var wfrag = word.AsSpanSubstring(0, i + 1);
                 if (!Trie.ContainsKey(wfrag))
                 {
                     Trie[wfrag] = 0;

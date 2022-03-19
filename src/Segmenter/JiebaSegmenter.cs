@@ -82,7 +82,7 @@ namespace JiebaNet.Segmenter
                 {
                     foreach (var i in Enumerable.Range(0, w.Length - 1))
                     {
-                        var gram2 = w.Substring(i, 2);
+                        var gram2 = w.AsSpanSubstring(i, 2);
                         if (WordDict.ContainsWord(gram2))
                         {
                             result.Add(gram2);
@@ -94,7 +94,7 @@ namespace JiebaNet.Segmenter
                 {
                     foreach (var i in Enumerable.Range(0, w.Length - 2))
                     {
-                        var gram3 = w.Substring(i, 3);
+                        var gram3 = w.AsSpanSubstring(i, 3);
                         if (WordDict.ContainsWord(gram3))
                         {
                             result.Add(gram3);
@@ -142,7 +142,7 @@ namespace JiebaNet.Segmenter
                     {
                         for (var i = 0; i < width - 1; i++)
                         {
-                            var gram2 = w.Substring(i, 2);
+                            var gram2 = w.AsSpanSubstring(i, 2);
                             if (WordDict.ContainsWord(gram2))
                             {
                                 result.Add(new Token(gram2, start + i, start + i + 2));
@@ -153,7 +153,7 @@ namespace JiebaNet.Segmenter
                     {
                         for (var i = 0; i < width - 2; i++)
                         {
-                            var gram3 = w.Substring(i, 3);
+                            var gram3 = w.AsSpanSubstring(i, 3);
                             if (WordDict.ContainsWord(gram3))
                             {
                                 result.Add(new Token(gram3, start + i, start + i + 3));
@@ -181,7 +181,7 @@ namespace JiebaNet.Segmenter
             {
                 var templist = new List<int>();
                 var i = k;
-                var frag = sentence.Substring(k, 1);
+                var frag = sentence.AsSpanSubstring(k, 1);
                 while (i < N && trie.ContainsKey(frag))
                 {
                     if (trie[frag] > 0)
@@ -243,7 +243,7 @@ namespace JiebaNet.Segmenter
                 var nexts = pair.Value;
                 if (nexts.Count == 1 && k > lastPos)
                 {
-                    words.Add(sentence.Substring(k, nexts[0] + 1 - k));
+                    words.Add(sentence.AsSpanSubstring(k, nexts[0] + 1 - k));
                     lastPos = nexts[0];
                 }
                 else
@@ -252,7 +252,7 @@ namespace JiebaNet.Segmenter
                     {
                         if (j > k)
                         {
-                            words.Add(sentence.Substring(k, j + 1 - k));
+                            words.Add(sentence.AsSpanSubstring(k, j + 1 - k));
                             lastPos = j;
                         }
                     }
@@ -275,7 +275,7 @@ namespace JiebaNet.Segmenter
             while (x < n)
             {
                 var y = route[x].Key + 1;
-                var w = sentence.Substring(x, y - x);
+                var w = sentence.AsSpanSubstring(x, y - x);
                 if (y - x == 1)
                 {
                     buf += w;
@@ -305,7 +305,7 @@ namespace JiebaNet.Segmenter
             var dag = GetDag(sentence);
             var route = Calc(sentence, dag);
 
-            var words = new List<string>();
+            //var words = new List<string>();
 
             var x = 0;
             string buf = string.Empty;
@@ -315,7 +315,7 @@ namespace JiebaNet.Segmenter
             while (x < N)
             {
                 y = route[x].Key + 1;
-                var l_word = sentence.Substring(x, y - x);
+                var l_word = sentence.AsSpanSubstring(x, y - x);
                 if (RegexEnglishChars.IsMatch(l_word) && l_word.Length == 1)
                 {
                     buf += l_word;
@@ -325,26 +325,29 @@ namespace JiebaNet.Segmenter
                 {
                     if (buf.Length > 0)
                     {
-                        words.Add(buf);
+                        //words.Add(buf);
+                        yield return (buf);
                         buf = string.Empty;
                     }
-                    words.Add(l_word);
+                    //words.Add(l_word);
+                    yield return (l_word);
                     x = y;
                 }
             }
 
             if (buf.Length > 0)
             {
-                words.Add(buf);
+               // words.Add(buf);
+               yield return (buf);
             }
 
-            return words;
+           // return words;
         }
 
         internal IEnumerable<string> CutIt(string text, Func<string, IEnumerable<string>> cutMethod,
                                            Regex reHan, Regex reSkip, bool cutAll)
         {
-            var result = new List<string>();
+            // var result = new List<string>();
             var blocks = reHan.Split(text);
             foreach (var blk in blocks)
             {
@@ -357,7 +360,8 @@ namespace JiebaNet.Segmenter
                 {
                     foreach (var word in cutMethod(blk))
                     {
-                        result.Add(word);
+                       // result.Add(word);
+                        yield return (word);
                     }
                 }
                 else
@@ -367,24 +371,27 @@ namespace JiebaNet.Segmenter
                     {
                         if (reSkip.IsMatch(x))
                         {
-                            result.Add(x);
+                            //result.Add(x);
+                            yield return (x);
                         }
                         else if (!cutAll)
                         {
                             foreach (var ch in x)
                             {
-                                result.Add(ch.ToString());
+                               // result.Add(ch.ToString());
+                               yield return (ch.ToString());
                             }
                         }
                         else
                         {
-                            result.Add(x);
+                            //result.Add(x);
+                            yield return (x);
                         }
                     }
                 }
             }
 
-            return result;
+           // return result;
         }
 
         #endregion

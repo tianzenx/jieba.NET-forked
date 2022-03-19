@@ -25,11 +25,11 @@ namespace JiebaNet.Analyser
                    && !StopWords.Contains(wp.Word.ToLower());
         }
 
-        public TextRankExtractor()
+        public TextRankExtractor(JiebaSegmenter segmenter=null)
         {
             Span = 5;
 
-            Segmenter = new JiebaSegmenter();
+            Segmenter = segmenter ?? new JiebaSegmenter();
             PosSegmenter = new PosSegmenter(Segmenter);
             SetStopWords(ConfigManager.StopWordsFile);
             if (StopWords.IsEmpty())
