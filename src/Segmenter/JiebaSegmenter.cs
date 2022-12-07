@@ -22,31 +22,30 @@ namespace JiebaNet.Segmenter
 
         #region Regular Expressions
 
-        [RegexGenerator(@"")]
-        private static partial Regex Demo();
+     
 
-        [RegexGenerator(@"([\u4E00-\u9FD5a-zA-Z0-9+#&\._%·\-]+)")]
+        [GeneratedRegex(@"([\u4E00-\u9FD5a-zA-Z0-9+#&\._%·\-]+)")]
         private static partial Regex RegexChineseDefaultGenerator();
 
         internal static readonly Regex RegexChineseDefault = RegexChineseDefaultGenerator();
 
-        [RegexGenerator(@"(\r\n|\s)")]
+        [GeneratedRegex(@"(\r\n|\s)")]
         private static partial Regex RegexSkipDefaultGenerator();
         internal static readonly Regex RegexSkipDefault = RegexSkipDefaultGenerator();
 
-        [RegexGenerator(@"([\u4E00-\u9FD5]+)")]
+        [GeneratedRegex(@"([\u4E00-\u9FD5]+)")]
         private static partial Regex RegexChineseCutAllGenerator();
         internal static readonly Regex RegexChineseCutAll = RegexChineseCutAllGenerator();
 
-        [RegexGenerator(@"[^a-zA-Z0-9+#\n]")]
+        [GeneratedRegex(@"[^a-zA-Z0-9+#\n]")]
         private static partial Regex RegexSkipCutAllGenerator();
         internal static readonly Regex RegexSkipCutAll = RegexSkipCutAllGenerator();
 
-        [RegexGenerator(@"[a-zA-Z0-9]")]
+        [GeneratedRegex(@"[a-zA-Z0-9]")]
         private static partial Regex RegexEnglishCharsGenerator();
         internal static readonly Regex RegexEnglishChars = RegexEnglishCharsGenerator();
 
-        [RegexGenerator("^(?<word>.+?)(?<freq> [0-9]+)?(?<tag> [a-z]+)?$")]
+        [GeneratedRegex("^(?<word>.+?)(?<freq> [0-9]+)?(?<tag> [a-z]+)?$")]
         private static partial Regex RegexUserDictGenerator();
         internal static readonly Regex RegexUserDict = RegexUserDictGenerator();
 
