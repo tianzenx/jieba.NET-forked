@@ -8,8 +8,8 @@ namespace JiebaNet.Analyser
     public class IdfLoader
     {
         internal string IdfFilePath { get; set; }
-        internal IDictionary<string, double> IdfFreq { get; set; }
-        internal double MedianIdf { get; set; }
+        public IDictionary<string, double> IdfFreq { get; set; }
+        public double MedianIdf { get; set; }
 
         public IdfLoader(string idfPath = null)
         {
