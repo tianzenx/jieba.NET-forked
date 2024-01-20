@@ -22,8 +22,9 @@ namespace JiebaNet.Segmenter
 
         #region Regular Expressions
 
-     
 
+#if NET7
+        
         [GeneratedRegex(@"([\u4E00-\u9FD5a-zA-Z0-9+#&\._%·\-]+)")]
         private static partial Regex RegexChineseDefaultGenerator();
 
@@ -48,7 +49,19 @@ namespace JiebaNet.Segmenter
         [GeneratedRegex("^(?<word>.+?)(?<freq> [0-9]+)?(?<tag> [a-z]+)?$")]
         private static partial Regex RegexUserDictGenerator();
         internal static readonly Regex RegexUserDict = RegexUserDictGenerator();
+#else
+        internal static readonly Regex RegexChineseDefault = new Regex(@"([\u4E00-\u9FD5a-zA-Z0-9+#&\._%·\-]+)", RegexOptions.Compiled);
 
+        internal static readonly Regex RegexSkipDefault = new Regex(@"(\r\n|\s)", RegexOptions.Compiled);
+
+        internal static readonly Regex RegexChineseCutAll = new Regex(@"([\u4E00-\u9FD5]+)", RegexOptions.Compiled);
+        internal static readonly Regex RegexSkipCutAll = new Regex(@"[^a-zA-Z0-9+#\n]", RegexOptions.Compiled);
+
+        internal static readonly Regex RegexEnglishChars = new Regex(@"[a-zA-Z0-9]", RegexOptions.Compiled);
+
+        internal static readonly Regex RegexUserDict = new Regex("^(?<word>.+?)(?<freq> [0-9]+)?(?<tag> [a-z]+)?$", RegexOptions.Compiled);
+     
+#endif
         #endregion
 
         public JiebaSegmenter()
