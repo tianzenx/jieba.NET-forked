@@ -23,7 +23,7 @@ namespace JiebaNet.Segmenter
         #region Regular Expressions
 
 
-#if NET7
+#if NET7_0_OR_GREATER
         
         [GeneratedRegex(@"([\u4E00-\u9FD5a-zA-Z0-9+#&\._%·\-]+)")]
         private static partial Regex RegexChineseDefaultGenerator();

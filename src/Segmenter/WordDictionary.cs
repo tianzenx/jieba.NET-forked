@@ -16,7 +16,7 @@ namespace JiebaNet.Segmenter
         /// <summary>
         /// strong type to improve .NET JIT performance
         /// </summary>
-        internal Dictionary<string, int> Trie = new Dictionary<string, int>();
+        internal Dictionary<string, int> Trie = new Dictionary<string, int>(498113/* the actual size*/ + 10);
         // internal IDictionary<string, int> Trie = new Dictionary<string, int>();
 
         /// <summary>
@@ -47,6 +47,7 @@ namespace JiebaNet.Segmenter
                 using (var sr = new StreamReader(MainDict, Encoding.UTF8))
                 {
                     string line = null;
+                    // TODO: 优化成 buffer， span
                     while ((line = sr.ReadLine()) != null)
                     {
                         var tokens = line.Split(' ');
@@ -62,6 +63,7 @@ namespace JiebaNet.Segmenter
                         Trie[word] = freq;
                         Total += freq;
 
+                        // 优化成 for
                         foreach (var ch in Enumerable.Range(0, word.Length))
                         {
                             var wfrag = word.Sub(0, ch + 1);
@@ -89,12 +91,12 @@ namespace JiebaNet.Segmenter
         public bool ContainsWord(string word)
         {
             //return Trie.ContainsKey(word) && Trie[word] > 0;
-            return Trie.TryGetValue(word,out var freq) && freq > 0;
+            return Trie.TryGetValue(word, out var freq) && freq > 0;
         }
-        
-        public bool ContainsWord(string word,out int freq)
+
+        public bool ContainsWord(string word, out int freq)
         {
-            return Trie.TryGetValue(word,out  freq) && freq > 0;
+            return Trie.TryGetValue(word, out freq) && freq > 0;
         }
 
         public int GetFreqOrDefault(string key)
@@ -109,7 +111,7 @@ namespace JiebaNet.Segmenter
 
         public void AddWord(string word, int freq, string tag = null)
         {
-            if (ContainsWord(word,out var val))
+            if (ContainsWord(word, out var val))
             {
                 //Total -= Trie[word];
                 Total -= val;
